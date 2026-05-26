@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>哪吒的概率分身</title>
+  <title>我命由我，不由概率</title>
   <style>
     :root {
       --red: #d71920;
@@ -595,8 +595,7 @@
       filter: grayscale(0.35) brightness(0.9);
     }
 
-    .toast,
-    .chaos-banner {
+    .toast {
       position: fixed;
       left: 50%;
       top: 22px;
@@ -614,15 +613,27 @@
       transition: transform 0.35s ease;
     }
 
-    .toast.show,
-    .chaos-banner.show {
+    .toast.show {
       transform: translate(-50%, 0);
     }
 
     .chaos-banner {
-      top: 86px;
+      display: none;
+      width: min(92vw, 760px);
+      margin: 12px auto 0;
+      padding: 14px 18px;
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      color: #fff7d9;
       font-size: clamp(1.15rem, 4vw, 2rem);
+      font-weight: 900;
+      text-align: center;
       background: linear-gradient(100deg, rgba(105, 0, 14, 0.94), rgba(255, 45, 24, 0.94));
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.32), 0 0 26px rgba(255, 106, 28, 0.45);
+    }
+
+    .chaos-banner.show {
+      display: block;
     }
 
     .bounce-in {
@@ -812,9 +823,11 @@
   </style>
 </head>
 <body>
+  <div class="chaos-banner" id="chaosBanner">我命由我，不由概率！</div>
+
   <main class="game">
     <header>
-      <h1>哪吒的概率分身</h1>
+      <h1>我命由我，不由概率</h1>
       <div class="stats" aria-label="游戏状态">
         <div class="stat">当前分数<span id="score">0</span></div>
         <div class="stat">剩余时间<span id="time">60</span></div>
@@ -903,7 +916,6 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="chaos-banner" id="chaosBanner">我命由我，不由概率！</div>
 
   <script>
     const assets = {
