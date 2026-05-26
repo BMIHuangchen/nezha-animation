@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>哪吒的概率分身</title>
+  <style>
+    :root {
+      --red: #d71920;
+      --deep-red: #6f0b12;
+      --gold: #ffd36a;
+      --orange: #ff7a1a;
+      --ink: #160b10;
+      --panel: rgba(32, 9, 13, 0.78);
+      --paper: #fff0cf;
+      --energy: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #fff9e8;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 220, 110, 0.38), transparent 18rem),
+        radial-gradient(circle at 20% 82%, rgba(255, 99, 26, 0.3), transparent 20rem),
+        linear-gradient(145deg, #270713 0%, #701017 46%, #13070b 100%);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto -8vw -8vh -8vw;
+      height: 42vh;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 100%, #26100f 0 18%, transparent 19%),
+        radial-gradient(ellipse at 44% 100%, #401713 0 26%, transparent 27%),
+        radial-gradient(ellipse at 78% 100%, #2b1010 0 22%, transparent 23%);
+      opacity: 0.9;
+      z-index: -2;
+    }
+
+    body::after {
+      inset: 0;
+      height: auto;
+      background:
+        repeating-linear-gradient(100deg, transparent 0 70px, rgba(255, 211, 106, 0.05) 72px 78px),
+        radial-gradient(circle at 80% 20%, rgba(255, 122, 26, 0.2), transparent 16rem);
+      animation: skyDrift 18s linear infinite;
+      z-index: -3;
+    }
+
+    body.awakened {
+      animation: chaosPulse 0.8s infinite alternate;
+    }
+
+    .game {
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px clamp(14px, 3vw, 32px) 24px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 14px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 5.2rem);
+      line-height: 0.98;
+      color: var(--gold);
+      text-shadow: 0 4px 0 #8b1315, 0 0 28px rgba(255, 103, 28, 0.7);
+      letter-spacing: 0;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat {
+      min-width: 104px;
+      padding: 10px 13px;
+      border: 2px solid rgba(255, 211, 106, 0.7);
+      border-radius: 8px;
+      background: rgba(22, 7, 10, 0.72);
+      box-shadow: inset 0 0 20px rgba(255, 122, 26, 0.14), 0 8px 28px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 1.5rem;
+    }
+
+    .energy-wrap {
+      display: grid;
+      grid-template-columns: minmax(86px, auto) 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 2px solid rgba(255, 211, 106, 0.65);
+      border-radius: 8px;
+      background: rgba(24, 8, 11, 0.72);
+    }
+
+    .energy-help {
+      grid-column: 1 / -1;
+      margin: -2px 0 0;
+      color: rgba(255, 244, 203, 0.88);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    .energy-help strong {
+      color: var(--gold);
+    }
+
+    .guide {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .guide-card {
+      position: relative;
+      padding: 13px 16px 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 211, 106, 0.66);
+      border-radius: 8px;
+      color: #4a100c;
+      background:
+        linear-gradient(90deg, rgba(122, 17, 18, 0.08) 0 16px, transparent 17px),
+        linear-gradient(180deg, rgba(255, 247, 211, 0.96), rgba(255, 214, 126, 0.93));
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    }
+
+    .guide-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -8% -20px;
+      height: 38px;
+      background: radial-gradient(ellipse at center, rgba(211, 42, 24, 0.24), transparent 68%);
+      pointer-events: none;
+    }
+
+    .guide-card h2 {
+      margin: 0 0 8px;
+      color: #8f1114;
+      font-size: 1.04rem;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .guide-card p {
+      margin: 0;
+      color: #4f1711;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      font-weight: 800;
+    }
+
+    .guide-card strong {
+      color: #c3151d;
+    }
+
+    .guide-card ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: #4f1711;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      font-weight: 850;
+    }
+
+    .guide-card li + li {
+      margin-top: 4px;
+    }
+
+    .energy-label {
+      color: var(--gold);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .energy-bar {
+      position: relative;
+      height: 20px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.38);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .energy-fill {
+      width: var(--energy);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffe06e, #ff8f22, #f32222);
+      box-shadow: 0 0 22px rgba(255, 111, 24, 0.9);
+      transition: width 0.3s ease;
+    }
+
+    body.awakened .energy-fill {
+      background: linear-gradient(90deg, #ffeb69, #ff2222, #8d0013);
+      animation: barBuzz 0.18s infinite;
+    }
+
+    .stage-row {
+      min-height: 520px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .stage,
+    .branches-panel {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 211, 106, 0.62);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35), inset 0 0 40px rgba(255, 122, 26, 0.11);
+    }
+
+    .stage {
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center 82%, rgba(0, 0, 0, 0.42) 0 18%, transparent 19%),
+        linear-gradient(170deg, transparent 0 38%, rgba(255, 221, 143, 0.1) 39% 42%, transparent 43%),
+        radial-gradient(circle at 50% 42%, rgba(255, 169, 44, 0.24), transparent 22rem);
+      z-index: -2;
+    }
+
+    .ribbon-bg {
+      position: absolute;
+      width: 78%;
+      height: 48%;
+      border: 18px solid rgba(235, 22, 32, 0.62);
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      transform: rotate(-16deg);
+      filter: drop-shadow(0 0 22px rgba(255, 39, 30, 0.55));
+      animation: ribbonFloat 4.2s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    .character-wrap {
+      position: relative;
+      width: min(76vw, 410px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .character {
+      width: 90%;
+      height: 90%;
+      object-fit: contain;
+      filter: drop-shadow(0 24px 26px rgba(0, 0, 0, 0.42));
+      transform-origin: 50% 78%;
+    }
+
+    .character-fallback {
+      display: none;
+      width: 70%;
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 50%;
+      color: #2a0808;
+      font-size: clamp(4rem, 20vw, 8rem);
+      background: radial-gradient(circle, #fff5c4 0 34%, #ff4a1d 35% 63%, #1c0b0b 64%);
+      box-shadow: inset 0 0 0 10px #ffd36a, 0 0 40px rgba(255, 122, 26, 0.7);
+    }
+
+    .character-wrap.no-image .character {
+      display: none;
+    }
+
+    .character-wrap.no-image .character-fallback {
+      display: grid;
+    }
+
+    .fx {
+      position: absolute;
+      inset: 7%;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .fx::before,
+    .fx::after {
+      content: "";
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      border: 7px solid rgba(255, 187, 61, 0.78);
+      filter: blur(0.3px) drop-shadow(0 0 16px rgba(255, 115, 28, 0.8));
+    }
+
+    .result-text {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      min-height: 58px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: #fff8df;
+      background: rgba(0, 0, 0, 0.44);
+      border: 1px solid rgba(255, 211, 106, 0.45);
+      font-weight: 800;
+      text-align: center;
+      display: grid;
+      place-items: center;
+    }
+
+    .branches-panel {
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+    }
+
+    .spell-bubble {
+      min-height: 72px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      border: 2px dashed rgba(255, 211, 106, 0.72);
+      border-radius: 8px;
+      color: var(--gold);
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
+      font-weight: 900;
+      text-align: center;
+      background: rgba(93, 9, 14, 0.52);
+    }
+
+    .spell-bubble.split {
+      animation: bubbleSplit 0.55s ease both;
+    }
+
+    .branches {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+
+    .path {
+      --delay: 0ms;
+      min-height: 82px;
+      opacity: 0;
+      transform: translateX(-22px) scale(0.96);
+      display: grid;
+      grid-template-columns: 66px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 2px solid rgba(255, 211, 106, 0.38);
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(255, 238, 185, 0.1), rgba(120, 13, 20, 0.5));
+    }
+
+    .path.show {
+      animation: pathIn 0.45s ease forwards;
+      animation-delay: var(--delay);
+    }
+
+    .path.selected {
+      opacity: 1;
+      border-color: #fff2a8;
+      background: linear-gradient(90deg, rgba(255, 224, 99, 0.38), rgba(235, 28, 36, 0.74));
+      box-shadow: 0 0 26px rgba(255, 211, 106, 0.85);
+      animation: chosenPath 0.55s ease infinite alternate;
+    }
+
+    .silhouette {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: rgba(255, 244, 197, 0.92);
+      font-size: 1.7rem;
+      background:
+        radial-gradient(circle at 50% 28%, #fff1b5 0 16%, transparent 17%),
+        radial-gradient(circle at 35% 24%, #171010 0 11%, transparent 12%),
+        radial-gradient(circle at 65% 24%, #171010 0 11%, transparent 12%),
+        linear-gradient(#1b1111 0 100%);
+      box-shadow: inset 0 -9px 0 rgba(226, 28, 32, 0.9), 0 0 16px rgba(255, 113, 25, 0.35);
+    }
+
+    .path-title {
+      font-weight: 900;
+      color: #fff4cf;
+    }
+
+    .path-desc {
+      margin-top: 3px;
+      color: rgba(255, 245, 218, 0.74);
+      font-size: 0.88rem;
+    }
+
+    .prob {
+      min-width: 54px;
+      color: var(--gold);
+      font-size: 1.2rem;
+      font-weight: 1000;
+      text-align: right;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .command-hint {
+      margin: -2px 0 12px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 211, 106, 0.5);
+      border-radius: 8px;
+      color: #ffe7a0;
+      background: rgba(0, 0, 0, 0.28);
+      text-align: center;
+      font-weight: 900;
+      box-shadow: inset 0 0 18px rgba(255, 122, 26, 0.1);
+    }
+
+    .spell-btn {
+      position: relative;
+      min-height: 72px;
+      border: 2px solid #ffd36a;
+      border-radius: 8px;
+      color: #4a0a0a;
+      background:
+        linear-gradient(90deg, transparent 0 18px, rgba(156, 22, 24, 0.18) 19px 21px, transparent 22px),
+        linear-gradient(180deg, #fff1b6, #ffcb54 52%, #f06e20);
+      box-shadow: 0 8px 0 #7e1215, 0 0 28px rgba(255, 122, 26, 0.38);
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 1000;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .spell-btn:hover,
+    .spell-btn:focus-visible {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      outline: none;
+    }
+
+    .spell-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #7e1215, 0 0 32px rgba(255, 122, 26, 0.62);
+      animation: charmShake 0.2s ease;
+    }
+
+    .spell-btn:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.35) brightness(0.9);
+    }
+
+    .toast,
+    .chaos-banner {
+      position: fixed;
+      left: 50%;
+      top: 22px;
+      width: min(92vw, 620px);
+      padding: 14px 18px;
+      transform: translate(-50%, -150%);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      color: #fff7d9;
+      background: rgba(33, 5, 9, 0.9);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.42), 0 0 34px rgba(255, 106, 28, 0.55);
+      z-index: 10;
+      font-weight: 900;
+      text-align: center;
+      transition: transform 0.35s ease;
+    }
+
+    .toast.show,
+    .chaos-banner.show {
+      transform: translate(-50%, 0);
+    }
+
+    .chaos-banner {
+      top: 86px;
+      font-size: clamp(1.15rem, 4vw, 2rem);
+      background: linear-gradient(100deg, rgba(105, 0, 14, 0.94), rgba(255, 45, 24, 0.94));
+    }
+
+    .bounce-in {
+      animation: bounceIn 0.8s cubic-bezier(.15, 1.4, .42, 1.02);
+    }
+
+    .dash-in {
+      animation: dashIn 0.82s ease;
+    }
+
+    .spin-in {
+      animation: spinIn 0.9s cubic-bezier(.18, .9, .25, 1.2);
+    }
+
+    .ribbon-in {
+      animation: ribbonIn 0.9s ease;
+    }
+
+    .angry-in {
+      animation: angryIn 0.75s ease;
+    }
+
+    .fail-in {
+      animation: failTumble 0.85s ease;
+    }
+
+    .stage.shake {
+      animation: stageShake 0.38s ease;
+    }
+
+    .fx.fire {
+      opacity: 1;
+      animation: fireRush 0.75s ease;
+    }
+
+    .fx.wheel {
+      opacity: 1;
+      animation: wheelSpin 0.9s ease;
+    }
+
+    .fx.ribbon {
+      opacity: 1;
+      animation: ribbonCircle 1s ease;
+    }
+
+    .fx.boom {
+      opacity: 1;
+      animation: boomRing 0.75s ease;
+    }
+
+    @keyframes skyDrift {
+      to { transform: translateX(-80px); }
+    }
+
+    @keyframes ribbonFloat {
+      50% { transform: translateY(-12px) rotate(-8deg) scale(1.04); }
+    }
+
+    @keyframes chaosPulse {
+      from { background-color: #2a0208; }
+      to { background-color: #aa0612; }
+    }
+
+    @keyframes barBuzz {
+      50% { filter: brightness(1.6); transform: scaleX(0.985); }
+    }
+
+    @keyframes bubbleSplit {
+      30% { transform: scale(1.08); filter: brightness(1.4); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pathIn {
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes chosenPath {
+      to { transform: translateX(8px) scale(1.02); }
+    }
+
+    @keyframes charmShake {
+      25% { transform: rotate(-1.5deg); }
+      75% { transform: rotate(1.5deg); }
+    }
+
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: translateY(-70px) scale(0.72); }
+      55% { opacity: 1; transform: translateY(18px) scale(1.08); }
+      78% { transform: translateY(-8px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes dashIn {
+      0% { opacity: 0; transform: translateX(-220px) rotate(-9deg) scale(0.86); filter: blur(4px); }
+      68% { opacity: 1; transform: translateX(24px) rotate(4deg) scale(1.06); filter: blur(0); }
+      100% { transform: translateX(0) rotate(0) scale(1); }
+    }
+
+    @keyframes spinIn {
+      0% { opacity: 0; transform: translateY(-130px) rotate(-540deg) scale(0.62); }
+      80% { opacity: 1; transform: translateY(10px) rotate(18deg) scale(1.05); }
+      100% { transform: translateY(0) rotate(0) scale(1); }
+    }
+
+    @keyframes ribbonIn {
+      0% { opacity: 0; transform: scale(0.68) rotate(16deg); }
+      70% { opacity: 1; transform: scale(1.08) rotate(-8deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    @keyframes angryIn {
+      0% { opacity: 0; transform: scale(0.62); filter: brightness(2); }
+      45% { opacity: 1; transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes failTumble {
+      0% { transform: translateX(-90px) rotate(-35deg) scale(0.82); opacity: 0; }
+      55% { transform: translateX(22px) rotate(28deg) scale(1.04); opacity: 1; }
+      100% { transform: translateX(0) rotate(0) scale(1); }
+    }
+
+    @keyframes stageShake {
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    @keyframes fireRush {
+      from { transform: translateX(-20%) scaleX(0.7); filter: hue-rotate(-10deg); }
+      to { transform: translateX(35%) scaleX(1.15); opacity: 0; }
+    }
+
+    @keyframes wheelSpin {
+      to { transform: rotate(720deg) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes ribbonCircle {
+      from { transform: rotate(0deg) scale(0.72); }
+      to { transform: rotate(360deg) scale(1.25); opacity: 0; }
+    }
+
+    @keyframes boomRing {
+      from { transform: scale(0.25); opacity: 1; }
+      to { transform: scale(1.45); opacity: 0; }
+    }
+
+    @media (max-width: 840px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        justify-content: stretch;
+      }
+
+      .stat {
+        flex: 1;
+      }
+
+      .stage-row {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .stage {
+        min-height: 430px;
+      }
+
+      .guide {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <h1>哪吒的概率分身</h1>
+      <div class="stats" aria-label="游戏状态">
+        <div class="stat">当前分数<span id="score">0</span></div>
+        <div class="stat">剩余时间<span id="time">60</span></div>
+      </div>
+    </header>
+
+    <section class="energy-wrap" aria-label="算力条">
+      <div class="energy-label" id="energyLabel">算力条</div>
+      <div class="energy-bar">
+        <div class="energy-fill" id="energyFill"></div>
+      </div>
+      <div class="energy-help" id="energyHelp">
+        <strong>算力作用：</strong>每次念咒都会消耗一点算力，用来推演 9999 种可能性；算力会自动恢复，表示哪吒边闯关边重新蓄力，所以不会彻底用完。
+      </div>
+    </section>
+
+    <section class="guide" aria-label="玩法与创新说明">
+      <article class="guide-card">
+        <h2>怎么玩</h2>
+        <ol>
+          <li>看底部 3 个符咒按钮，任选一句点击。</li>
+          <li>右侧会冒出 4 条概率路径，看每条路径的百分比。</li>
+          <li>发光的那条就是本次抽中的分身。</li>
+        </ol>
+      </article>
+      <article class="guide-card">
+        <h2>怎么看效果</h2>
+        <p>看中间舞台：哪吒会切换成普通、火焰、风火轮、混天绫或爆发状态，并播放弹跳、冲刺、旋转、红绫绕圈、屏幕震动等动画。下方提示会写明本次结果和加分。</p>
+      </article>
+      <article class="guide-card">
+        <h2>为什么有脑洞</h2>
+        <p>同一句咒语不是固定技能，而是一次“概率生成”。它像给 AI 一个提示词：可能生成强力结果，也可能生成搞笑失败。孩子玩惊喜，家长能一起讲概率。</p>
+      </article>
+    </section>
+
+    <section class="stage-row">
+      <section class="stage" id="stage" aria-label="哪吒角色舞台">
+        <div class="ribbon-bg" aria-hidden="true"></div>
+        <div class="character-wrap" id="characterWrap">
+          <img class="character bounce-in" id="character" src="images/nezha-normal.png" alt="普通哪吒" />
+          <div class="character-fallback" aria-hidden="true">哪</div>
+          <div class="fx" id="fx" aria-hidden="true"></div>
+        </div>
+        <div class="result-text" id="resultText">选择一句咒语，看看哪吒会分出哪个自己。</div>
+      </section>
+
+      <section class="branches-panel" aria-label="概率分支动画区">
+        <div class="spell-bubble" id="spellBubble">咒语气泡等待输入</div>
+        <div class="branches" id="branches"></div>
+      </section>
+    </section>
+
+    <section>
+      <p class="command-hint">操作顺序：点下方咒语 → 看右侧概率分支发光 → 看中间哪吒变身和得分</p>
+      <nav class="controls" aria-label="咒语按钮">
+        <button class="spell-btn" data-spell="spear">火尖枪，冲！</button>
+        <button class="spell-btn" data-spell="ribbon">混天绫，缠！</button>
+        <button class="spell-btn" data-spell="wheel">风火轮，跑！</button>
+      </nav>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="chaos-banner" id="chaosBanner">我命由我，不由概率！</div>
+
+  <script>
+    const assets = {
+      normal: "images/nezha-normal.png",
+      fire: "images/nezha-fire.png",
+      wheel: "images/nezha-wheel.png",
+      ribbon: "images/nezha-ribbon.png",
+      angry: "images/nezha-angry.png",
+      fail: "images/nezha-normal.png"
+    };
+
+    const spellSets = {
+      spear: {
+        name: "火尖枪，冲！",
+        thinking: "哪吒正在计算 9999 种冲刺可能性……",
+        outcomes: [
+          { key: "normal", title: "普通哪吒", desc: "向前跳一下", score: 10, weight: 50, anim: "bounce-in" },
+          { key: "fire", title: "火焰哪吒", desc: "冲刺穿过障碍", score: 30, weight: 25, anim: "dash-in", fx: "fire" },
+          { key: "angry", title: "生气爆发哪吒", desc: "火焰清屏", score: 50, weight: 15, anim: "angry-in", fx: "boom", shake: true },
+          { key: "fail", title: "搞笑失败", desc: "脚底一滑也算前进", score: 5, weight: 10, anim: "fail-in" }
+        ]
+      },
+      ribbon: {
+        name: "混天绫，缠！",
+        thinking: "哪吒正在计算 9999 种缠绕可能性……",
+        outcomes: [
+          { key: "normal", title: "普通哪吒", desc: "摆了个厉害姿势", score: 10, weight: 45, anim: "bounce-in" },
+          { key: "ribbon", title: "混天绫哪吒", desc: "红绫绕圈捆住麻烦", score: 35, weight: 28, anim: "ribbon-in", fx: "ribbon" },
+          { key: "angry", title: "生气爆发哪吒", desc: "缠不住就炸一下", score: 50, weight: 12, anim: "angry-in", fx: "boom", shake: true },
+          { key: "fail", title: "打结失败", desc: "混天绫把自己打包了", score: 5, weight: 15, anim: "fail-in" }
+        ]
+      },
+      wheel: {
+        name: "风火轮，跑！",
+        thinking: "哪吒正在计算 9999 种跑路可能性……",
+        outcomes: [
+          { key: "normal", title: "普通哪吒", desc: "小碎步加速", score: 10, weight: 42, anim: "bounce-in" },
+          { key: "wheel", title: "风火轮哪吒", desc: "旋转飞入云层", score: 35, weight: 30, anim: "spin-in", fx: "wheel" },
+          { key: "fire", title: "火焰哪吒", desc: "火花一路冒", score: 30, weight: 18, anim: "dash-in", fx: "fire" },
+          { key: "fail", title: "跑偏失败", desc: "绕场一圈回到原点", score: 5, weight: 10, anim: "fail-in" }
+        ]
+      }
+    };
+
+    const state = {
+      score: 0,
+      time: 60,
+      energy: 100,
+      busy: false,
+      started: false,
+      normalStreak: 0,
+      clickTimes: [],
+      chaosUntil: 0,
+      timer: null
+    };
+
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const energyFill = document.getElementById("energyFill");
+    const energyLabel = document.getElementById("energyLabel");
+    const energyHelp = document.getElementById("energyHelp");
+    const branchesEl = document.getElementById("branches");
+    const spellBubble = document.getElementById("spellBubble");
+    const character = document.getElementById("character");
+    const characterWrap = document.getElementById("characterWrap");
+    const resultText = document.getElementById("resultText");
+    const stage = document.getElementById("stage");
+    const fx = document.getElementById("fx");
+    const toast = document.getElementById("toast");
+    const chaosBanner = document.getElementById("chaosBanner");
+    const buttons = Array.from(document.querySelectorAll(".spell-btn"));
+
+    character.addEventListener("error", () => {
+      characterWrap.classList.add("no-image");
+    });
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => handleSpell(button.dataset.spell));
+    });
+
+    function handleSpell(spellKey) {
+      registerRapidClick();
+
+      if (state.time <= 0) {
+        showToast("时间到！刷新页面可以再闯一次。");
+        return;
+      }
+
+      if (state.busy) {
+        resultText.textContent = "上一道分身还在路上，咒语已经被哪吒偷偷记下了。";
+        return;
+      }
+
+      if (!state.started) {
+        startTimer();
+      }
+
+      state.busy = true;
+      setButtons(false);
+
+      const spell = spellSets[spellKey];
+      const outcomes = getActiveOutcomes(spell.outcomes);
+      consumeEnergy();
+      spellBubble.textContent = spell.thinking;
+      spellBubble.classList.remove("split");
+      void spellBubble.offsetWidth;
+      spellBubble.classList.add("split");
+      resultText.textContent = "可能性正在分裂，别眨眼。";
+      renderBranches(outcomes);
+
+      const chosen = pickOutcome(outcomes);
+      const chosenIndex = outcomes.indexOf(chosen);
+
+      window.setTimeout(() => {
+        highlightBranch(chosenIndex);
+        resultText.textContent = "概率落点锁定：" + chosen.title;
+      }, 1180);
+
+      window.setTimeout(() => {
+        applyOutcome(chosen);
+        state.busy = false;
+        setButtons(true);
+      }, 1750);
+    }
+
+    function getActiveOutcomes(outcomes) {
+      const chaos = isChaos();
+      if (!chaos) {
+        return outcomes.map((item) => ({ ...item }));
+      }
+
+      return outcomes.map((item) => {
+        const boosted = { ...item };
+        if (boosted.key === "normal") boosted.weight = Math.max(18, boosted.weight - 20);
+        if (boosted.key === "fail") boosted.weight = Math.max(4, boosted.weight - 6);
+        if (boosted.key !== "normal" && boosted.key !== "fail") boosted.weight += 13;
+        boosted.score = Math.ceil(boosted.score * 1.35);
+        return boosted;
+      });
+    }
+
+    function renderBranches(outcomes) {
+      branchesEl.innerHTML = "";
+      outcomes.forEach((outcome, index) => {
+        const path = document.createElement("div");
+        path.className = "path show";
+        path.style.setProperty("--delay", `${index * 120}ms`);
+        path.innerHTML = `
+          <div class="silhouette">${index + 1}</div>
+          <div>
+            <div class="path-title">${outcome.title}</div>
+            <div class="path-desc">${outcome.desc}，+${outcome.score} 分</div>
+          </div>
+          <div class="prob">${outcome.weight}%</div>
+        `;
+        branchesEl.appendChild(path);
+      });
+    }
+
+    function highlightBranch(index) {
+      const paths = Array.from(branchesEl.children);
+      paths.forEach((path, pathIndex) => {
+        path.classList.toggle("selected", pathIndex === index);
+      });
+    }
+
+    function pickOutcome(outcomes) {
+      const total = outcomes.reduce((sum, item) => sum + item.weight, 0);
+      let roll = Math.random() * total;
+      for (const item of outcomes) {
+        roll -= item.weight;
+        if (roll <= 0) return item;
+      }
+      return outcomes[outcomes.length - 1];
+    }
+
+    function applyOutcome(outcome) {
+      characterWrap.classList.remove("no-image");
+      character.src = assets[outcome.key] || assets.normal;
+      character.alt = outcome.title;
+      character.className = "character";
+      void character.offsetWidth;
+      character.classList.add(outcome.anim);
+
+      fx.className = "fx";
+      if (outcome.fx) {
+        void fx.offsetWidth;
+        fx.classList.add(outcome.fx);
+      }
+
+      if (outcome.shake) {
+        stage.classList.remove("shake");
+        void stage.offsetWidth;
+        stage.classList.add("shake");
+      }
+
+      state.score += outcome.score;
+      scoreEl.textContent = state.score;
+      resultText.textContent = `${outcome.title}：${outcome.desc}，获得 ${outcome.score} 分！`;
+
+      if (outcome.key === "normal") {
+        state.normalStreak += 1;
+      } else {
+        state.normalStreak = 0;
+      }
+
+      if (state.normalStreak >= 3) {
+        state.normalStreak = 0;
+        showToast("哪吒说：我不是不强，是概率没站在我这边！");
+      }
+    }
+
+    function consumeEnergy() {
+      state.energy = Math.max(0, state.energy - (isChaos() ? 7 : 13));
+      updateEnergy();
+      window.setTimeout(() => {
+        state.energy = Math.min(100, state.energy + 8);
+        updateEnergy();
+      }, 900);
+    }
+
+    function updateEnergy() {
+      document.documentElement.style.setProperty("--energy", `${state.energy}%`);
+    }
+
+    function registerRapidClick() {
+      const now = Date.now();
+      state.clickTimes = state.clickTimes.filter((time) => now - time < 1250);
+      state.clickTimes.push(now);
+      if (state.clickTimes.length >= 5) {
+        triggerChaos();
+        state.clickTimes = [];
+      }
+    }
+
+    function triggerChaos() {
+      state.chaosUntil = Date.now() + 8000;
+      document.body.classList.add("awakened");
+      energyLabel.textContent = "混沌能量条";
+      energyHelp.innerHTML = "<strong>混沌能量：</strong>魔童觉醒时，哪吒把恢复中的算力临时点燃成混沌能量，稀有分身更容易出现；8 秒后能量冷却，回到普通算力条。";
+      chaosBanner.classList.add("show");
+      showToast("魔童觉醒模式：稀有分身更容易出现，得分也变高！");
+      window.setTimeout(() => {
+        if (!isChaos()) {
+          document.body.classList.remove("awakened");
+          energyLabel.textContent = "算力条";
+          energyHelp.innerHTML = "<strong>算力作用：</strong>每次念咒都会消耗一点算力，用来推演 9999 种可能性；算力会自动恢复，表示哪吒边闯关边重新蓄力，所以不会彻底用完。";
+          chaosBanner.classList.remove("show");
+        }
+      }, 8050);
+    }
+
+    function isChaos() {
+      return Date.now() < state.chaosUntil;
+    }
+
+    function startTimer() {
+      state.started = true;
+      state.timer = window.setInterval(() => {
+        state.time -= 1;
+        timeEl.textContent = state.time;
+        if (state.time <= 0) {
+          window.clearInterval(state.timer);
+          state.busy = false;
+          setButtons(false);
+          resultText.textContent = `闯关结束！最终得分 ${state.score} 分。`;
+          spellBubble.textContent = "60 秒挑战结束，概率分支停止推演";
+        }
+      }, 1000);
+    }
+
+    function setButtons(enabled) {
+      buttons.forEach((button) => {
+        button.disabled = !enabled || state.time <= 0;
+      });
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
