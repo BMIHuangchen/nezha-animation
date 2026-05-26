@@ -274,6 +274,110 @@
       z-index: -1;
     }
 
+    .data-panel {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: min(38%, 230px);
+      padding: 12px;
+      border: 1px solid rgba(255, 211, 106, 0.62);
+      border-radius: 8px;
+      background: rgba(18, 5, 8, 0.68);
+      box-shadow: inset 0 0 22px rgba(255, 122, 26, 0.1), 0 12px 30px rgba(0, 0, 0, 0.25);
+      z-index: 2;
+    }
+
+    .data-title {
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: 0.92rem;
+      font-weight: 1000;
+      text-align: center;
+    }
+
+    .radar-wrap {
+      position: relative;
+      width: min(160px, 100%);
+      aspect-ratio: 1;
+      margin: 0 auto 8px;
+    }
+
+    .radar-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .radar-grid {
+      fill: none;
+      stroke: rgba(255, 211, 106, 0.36);
+      stroke-width: 1.5;
+    }
+
+    .radar-axis {
+      stroke: rgba(255, 211, 106, 0.22);
+      stroke-width: 1;
+    }
+
+    .radar-shape {
+      fill: rgba(255, 122, 26, 0.4);
+      stroke: #ffe37d;
+      stroke-width: 2.4;
+      filter: drop-shadow(0 0 10px rgba(255, 122, 26, 0.85));
+      transition: points 0.45s ease, fill 0.25s ease;
+    }
+
+    .radar-dot {
+      fill: #fff1a8;
+      filter: drop-shadow(0 0 6px rgba(255, 122, 26, 0.8));
+    }
+
+    .radar-label {
+      position: absolute;
+      color: rgba(255, 244, 203, 0.86);
+      font-size: 0.68rem;
+      font-weight: 900;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+    }
+
+    .radar-label:nth-of-type(1) { left: 50%; top: 2%; }
+    .radar-label:nth-of-type(2) { left: 95%; top: 27%; }
+    .radar-label:nth-of-type(3) { left: 95%; top: 75%; }
+    .radar-label:nth-of-type(4) { left: 50%; top: 100%; }
+    .radar-label:nth-of-type(5) { left: 5%; top: 75%; }
+    .radar-label:nth-of-type(6) { left: 5%; top: 27%; }
+
+    .data-bars {
+      display: grid;
+      gap: 5px;
+    }
+
+    .data-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 28px;
+      gap: 6px;
+      align-items: center;
+      color: rgba(255, 244, 203, 0.9);
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .data-track {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .data-fill {
+      width: var(--value, 50%);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffd36a, #ff7a1a, #f32222);
+      transition: width 0.45s ease;
+    }
+
     .character-wrap {
       position: relative;
       width: min(76vw, 410px);
@@ -689,6 +793,14 @@
         min-height: 430px;
       }
 
+      .data-panel {
+        position: relative;
+        inset: auto;
+        width: min(100%, 360px);
+        margin: 12px auto 0;
+        align-self: start;
+      }
+
       .guide {
         grid-template-columns: 1fr;
       }
@@ -741,6 +853,31 @@
     <section class="stage-row">
       <section class="stage" id="stage" aria-label="哪吒角色舞台">
         <div class="ribbon-bg" aria-hidden="true"></div>
+        <aside class="data-panel" id="dataPanel" aria-label="主人公数智雷达">
+          <div class="data-title" id="dataTitle">主人公数智变化</div>
+          <div class="radar-wrap">
+            <svg viewBox="0 0 100 100" role="img" aria-labelledby="dataTitle">
+              <polygon class="radar-grid" points="50,18 78,34 78,66 50,82 22,66 22,34"></polygon>
+              <polygon class="radar-grid" points="50,30 67,40 67,60 50,70 33,60 33,40"></polygon>
+              <polygon class="radar-grid" points="50,42 57,46 57,54 50,58 43,54 43,46"></polygon>
+              <line class="radar-axis" x1="50" y1="50" x2="50" y2="14"></line>
+              <line class="radar-axis" x1="50" y1="50" x2="82" y2="32"></line>
+              <line class="radar-axis" x1="50" y1="50" x2="82" y2="68"></line>
+              <line class="radar-axis" x1="50" y1="50" x2="50" y2="86"></line>
+              <line class="radar-axis" x1="50" y1="50" x2="18" y2="68"></line>
+              <line class="radar-axis" x1="50" y1="50" x2="18" y2="32"></line>
+              <polygon class="radar-shape" id="radarShape" points="50,32 65,41 64,58 50,70 35,58 34,41"></polygon>
+              <g id="radarDots"></g>
+            </svg>
+            <span class="radar-label">灵识</span>
+            <span class="radar-label">战意</span>
+            <span class="radar-label">速度</span>
+            <span class="radar-label">控火</span>
+            <span class="radar-label">法器</span>
+            <span class="radar-label">稳定</span>
+          </div>
+          <div class="data-bars" id="metricBars"></div>
+        </aside>
         <div class="character-wrap" id="characterWrap">
           <img class="character bounce-in" id="character" src="images/nezha-normal.png" alt="普通哪吒" />
           <div class="character-fallback" aria-hidden="true">哪</div>
@@ -778,12 +915,22 @@
       fail: "images/nezha-normal.png"
     };
 
+    const metricLabels = ["灵识", "战意", "速度", "控火", "法器", "稳定"];
+    const metricProfiles = {
+      normal: [54, 48, 52, 42, 46, 72],
+      fire: [68, 78, 72, 92, 58, 46],
+      wheel: [62, 66, 94, 68, 74, 52],
+      ribbon: [76, 58, 64, 50, 92, 70],
+      angry: [70, 96, 76, 98, 70, 28],
+      fail: [42, 38, 34, 32, 44, 56]
+    };
+
     const spellSets = {
       spear: {
         name: "火尖枪，冲！",
         thinking: "哪吒正在计算 9999 种冲刺可能性……",
         outcomes: [
-          { key: "normal", title: "普通哪吒", desc: "向前跳一下", score: 10, weight: 50, anim: "bounce-in" },
+          { key: "normal", title: "普通哪吒", desc: "向前跳一个", score: 10, weight: 50, anim: "bounce-in" },
           { key: "fire", title: "火焰哪吒", desc: "冲刺穿过障碍", score: 30, weight: 25, anim: "dash-in", fx: "fire" },
           { key: "angry", title: "生气爆发哪吒", desc: "火焰清屏", score: 50, weight: 15, anim: "angry-in", fx: "boom", shake: true },
           { key: "fail", title: "搞笑失败", desc: "脚底一滑也算前进", score: 5, weight: 10, anim: "fail-in" }
@@ -810,7 +957,6 @@
         ]
       }
     };
-
     const state = {
       score: 0,
       time: 60,
@@ -837,7 +983,12 @@
     const fx = document.getElementById("fx");
     const toast = document.getElementById("toast");
     const chaosBanner = document.getElementById("chaosBanner");
+    const radarShape = document.getElementById("radarShape");
+    const radarDots = document.getElementById("radarDots");
+    const metricBars = document.getElementById("metricBars");
     const buttons = Array.from(document.querySelectorAll(".spell-btn"));
+
+    updateMetricPanel({ key: "normal", score: 10 });
 
     character.addEventListener("error", () => {
       characterWrap.classList.add("no-image");
@@ -966,6 +1117,7 @@
       state.score += outcome.score;
       scoreEl.textContent = state.score;
       resultText.textContent = `${outcome.title}：${outcome.desc}，获得 ${outcome.score} 分！`;
+      updateMetricPanel(outcome);
 
       if (outcome.key === "normal") {
         state.normalStreak += 1;
@@ -990,6 +1142,58 @@
 
     function updateEnergy() {
       document.documentElement.style.setProperty("--energy", `${state.energy}%`);
+    }
+
+    function updateMetricPanel(outcome) {
+      const metrics = buildMetrics(outcome);
+      const points = metricsToPoints(metrics);
+      radarShape.setAttribute("points", points);
+      radarDots.innerHTML = points
+        .split(" ")
+        .map((point) => {
+          const [cx, cy] = point.split(",");
+          return `<circle class="radar-dot" cx="${cx}" cy="${cy}" r="2.1"></circle>`;
+        })
+        .join("");
+
+      metricBars.innerHTML = metrics
+        .map((value, index) => `
+          <div class="data-row">
+            <span>${metricLabels[index]}</span>
+            <span class="data-track"><span class="data-fill" style="--value: ${value}%"></span></span>
+            <span>${value}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function buildMetrics(outcome) {
+      const profile = metricProfiles[outcome.key] || metricProfiles.normal;
+      const scoreBoost = Math.min(8, Math.round((outcome.score || 0) / 8));
+      const energyBoost = Math.round((state.energy - 50) / 12);
+      const chaosBoost = isChaos() ? 6 : 0;
+      return profile.map((value, index) => {
+        const stabilityPenalty = outcome.key === "angry" && index === 5 ? -10 : 0;
+        return clamp(value + scoreBoost + energyBoost + chaosBoost + stabilityPenalty, 12, 100);
+      });
+    }
+
+    function metricsToPoints(metrics) {
+      const center = 50;
+      const radius = 36;
+      return metrics
+        .map((value, index) => {
+          const angle = (-90 + index * 60) * Math.PI / 180;
+          const distance = radius * value / 100;
+          const x = center + Math.cos(angle) * distance;
+          const y = center + Math.sin(angle) * distance;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(" ");
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
     }
 
     function registerRapidClick() {
